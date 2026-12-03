@@ -53,7 +53,7 @@ class BudgetPolicy:
     max_steps: int = 15
     max_budget_micro_usd: int = 2_000_000  # $2.00
     max_identical_failures: int = 3
-    input_token_price_micro_usd_per_1k: int = 3_000   # $0.003 / 1K input tokens
+    input_token_price_micro_usd_per_1k: int = 3_000  # $0.003 / 1K input tokens
     output_token_price_micro_usd_per_1k: int = 15_000  # $0.015 / 1K output tokens
 
 
@@ -72,3 +72,11 @@ class RunTelemetry:
         dollars, remainder = divmod(self.spent_micro_usd, 1_000_000)
         cents = remainder // 10_000
         return f"${dollars}.{cents:02d}"
+
+
+@dataclass(frozen=True)
+class Observation:
+    """What the model sees after its previous tool call (tool output or a guardrail verdict)."""
+
+    text: str = ""
+    is_error: bool = False

@@ -1,0 +1,3 @@
+# Dependencies the TARGET project needs to run its tests inside the sandbox.
+# They are installed at `docker build` time, because at runtime the sandbox has no network.
+pytest>=8,<10

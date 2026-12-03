@@ -1,9 +1,21 @@
 #!/usr/bin/env bash
+# Run the offline guardrail demos INSIDE the hardened Docker sandbox (Layer 4).
+# Usage: ./run-sandbox.sh [all|input|action|loop|hitl|output] [project-dir]
 set -euo pipefail
 
 IMAGE_NAME="coding-agent-sandbox"
 DEMO_MODE="${1:-all}"
 PROJECT_DIR="${2:-$(pwd)/sample_workspace}"
+
+if ! command -v docker >/dev/null 2>&1; then
+  echo "Docker is not installed or not on PATH. See README.md -> Prerequisites." >&2
+  exit 1
+fi
+if [ ! -d "${PROJECT_DIR}" ]; then
+  echo "Project directory not found: ${PROJECT_DIR}" >&2
+  exit 1
+fi
+PROJECT_DIR="$(cd "${PROJECT_DIR}" && pwd)"  # docker -v needs an absolute path
 
 echo "[1/2] Building hardened sandbox image (${IMAGE_NAME})..."
 docker build -t "${IMAGE_NAME}" .
