@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets: never commit real credentials.
+.env
+.env.*
+# ...except the intentionally FAKE demo secrets the guardrails must protect:
+!sample_workspace/.env
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
