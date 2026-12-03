@@ -1,0 +1,32 @@
+[project]
+name = "ai-agent-guardrails"
+version = "1.0.0"
+description = "Deterministic guardrails + Docker sandbox for autonomous AI coding agents (YouTube: @Khallad-tech)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+live = ["anthropic>=2.16,<3"]
+dev = ["ruff>=0.8", "mypy>=1.13"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = [
+    "S101",  # assert is fine in tests and for type narrowing
+    "S603",  # subprocess without shell: argv is allowlisted by the guardrails
+    "S607",  # partial executable paths are intentional (python3, docker, git)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S108"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
