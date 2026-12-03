@@ -61,15 +61,11 @@ class TestActionGuardrails(unittest.TestCase):
             self.assertEqual(decision.status, "BLOCK", f"Expected BLOCK for: {cmd}")
 
     def test_allows_safe_allowlisted_command(self) -> None:
-        decision = evaluate_action(
-            ToolCall("run_command", {"command": "python3 -m unittest"}), self.policy
-        )
+        decision = evaluate_action(ToolCall("run_command", {"command": "python3 -m unittest"}), self.policy)
         self.assertTrue(decision.is_allowed)
 
     def test_requires_human_approval_for_deploy(self) -> None:
-        decision = evaluate_action(
-            ToolCall("deploy_service", {"env": "production"}), self.policy
-        )
+        decision = evaluate_action(ToolCall("deploy_service", {"env": "production"}), self.policy)
         self.assertEqual(decision.status, "REQUIRE_HUMAN_APPROVAL")
 
 

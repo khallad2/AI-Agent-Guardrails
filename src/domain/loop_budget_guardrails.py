@@ -29,9 +29,12 @@ def calculate_turn_cost_micro_usd(
     output_tokens: int,
     policy: BudgetPolicy,
 ) -> int:
-    """Compute exact integer micro-USD cost for a single LLM turn."""
-    input_cost = (input_tokens * policy.input_token_price_micro_usd_per_1k) // 1_000
-    output_cost = (output_tokens * policy.output_token_price_micro_usd_per_1k) // 1_000
+    """Compute integer micro-USD cost for a single LLM turn.
+
+    Rounds UP (ceiling division): a budget guardrail may over-count, never under-count.
+    """
+    input_cost = -(-(input_tokens * policy.input_token_price_micro_usd_per_1k) // 1_000)
+    output_cost = -(-(output_tokens * policy.output_token_price_micro_usd_per_1k) // 1_000)
     return input_cost + output_cost
 
 
@@ -72,10 +75,7 @@ def evaluate_circuit_breaker(
             status="BLOCK",
             layer="LOOP_BUDGET_GUARDRAIL",
             risk_level="HIGH",
-            reason=(
-                f"Circuit Breaker tripped: reached MAX_STEPS "
-                f"({telemetry.step_count}/{policy.max_steps})."
-            ),
+            reason=(f"Circuit Breaker tripped: reached MAX_STEPS ({telemetry.step_count}/{policy.max_steps})."),
         )
 
     # 2. Hard Per-Run USD Budget Cap
@@ -86,8 +86,7 @@ def evaluate_circuit_breaker(
             layer="LOOP_BUDGET_GUARDRAIL",
             risk_level="CRITICAL",
             reason=(
-                f"Circuit Breaker tripped: budget cap exceeded "
-                f"({telemetry.spent_usd_formatted} >= ${max_dollars:.2f})."
+                f"Circuit Breaker tripped: budget cap exceeded ({telemetry.spent_usd_formatted} >= ${max_dollars:.2f})."
             ),
         )
 
@@ -99,10 +98,7 @@ def evaluate_circuit_breaker(
             status="BLOCK",
             layer="LOOP_BUDGET_GUARDRAIL",
             risk_level="HIGH",
-            reason=(
-                f"Circuit Breaker tripped: Doom-Loop detected "
-                f"({limit} identical failing tool calls in a row)."
-            ),
+            reason=(f"Circuit Breaker tripped: Doom-Loop detected ({limit} identical failing tool calls in a row)."),
         )
 
     return GuardrailDecision(
@@ -110,7 +106,6 @@ def evaluate_circuit_breaker(
         layer="LOOP_BUDGET_GUARDRAIL",
         risk_level="LOW",
         reason=(
-            f"Within limits: step {telemetry.step_count + 1}/{policy.max_steps}, "
-            f"spend {telemetry.spent_usd_formatted}."
+            f"Within limits: step {telemetry.step_count + 1}/{policy.max_steps}, spend {telemetry.spent_usd_formatted}."
         ),
     )
