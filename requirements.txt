@@ -1,0 +1,2 @@
+# Only needed for live mode (a real Claude agent). The offline demos and tests use the stdlib only.
+anthropic>=2.16,<3
