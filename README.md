@@ -191,7 +191,13 @@ git checkout video-snapshot     # code exactly as shown in the video
 git checkout main               # back to the hardened version
 ```
 
-After recording, a security audit of that version found real bypasses. Each one is now fixed and has a regression test in `tests/test_security_regressions.py`. A good exercise: check out `video-snapshot`, run those tests, and watch them fail.
+After recording, a security audit of that version found real bypasses. Each one is now fixed and has a regression test in `tests/test_security_regressions.py`. A good exercise: run those tests against the video version and watch 12 of them fail:
+```bash
+git checkout video-snapshot
+git checkout main -- tests/test_security_regressions.py
+python3 -m unittest tests.test_security_regressions -v   # FAILED (failures=12)
+git checkout -f main
+```
 
 | Bypass in the video version | Fix on `main` |
 | :--- | :--- |
